@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loas Maso - Juegos Gratis</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #050816;
+            color: #f5f5f5;
+        }
+
+        /* PANTALLA DE INICIO / LOGO */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #16a34a 0, #050816 55%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 160px;
+            height: 160px;
+            border-radius: 999px;
+            background: #020617;
+            border: 4px solid #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+        }
+
+        /* "Mando" + "mano zombie" estilizados */
+        .logo-controller {
+            width: 90px;
+            height: 50px;
+            border-radius: 25px;
+            background: #111827;
+            border: 3px solid #4ade80;
+            position: relative;
+        }
+
+        .logo-controller::before,
+        .logo-controller::after {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #22c55e;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .logo-controller::before {
+            left: 12px;
+        }
+
+        .logo-controller::after {
+            right: 12px;
+        }
+
+        .logo-zombie-hand {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-8deg);
+            width: 26px;
+            height: 70px;
+            background: #16a34a;
+            border-radius: 14px;
+            box-shadow: 0 0 0 3px #14532d;
+        }
+
+        .logo-zombie-hand::before,
+        .logo-zombie-hand::after {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 26px;
+            background: #16a34a;
+            border-radius: 10px;
+            box-shadow: 0 0 0 2px #14532d;
+        }
+
+        .logo-zombie-hand::before {
+            left: -8px;
+            top: 10px;
+        }
+
+        .logo-zombie-hand::after {
+            right: -8px;
+            top: 18px;
+        }
+
+        .logo-crack {
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 10px;
+            border-bottom: 3px solid #f97316;
+            border-radius: 50%;
+        }
+
+        .logo-text-main {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .logo-text-sub {
+            font-size: 0.9rem;
+            color: #d1d5db;
+        }
+
+        .enter-btn {
+            margin-top: 20px;
+            padding: 10px 26px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #020617;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        .enter-btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        /* APP PRINCIPAL */
+        header {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #00ffa3, #00d4ff);
+            color: #050816;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        header p {
+            margin: 5px 0 0;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 20px auto 40px;
+            padding: 0 15px;
+        }
+
+        .stats {
+            background: #0b1020;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stats span {
+            font-weight: 600;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background: #0f172a;
+            border-radius: 14px;
+            padding: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 35px rgba(0,0,0,0.6);
+            border-color: #22c55e;
+        }
+
+        .game-title {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #e5e7eb;
+        }
+
+        .game-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            margin-bottom: 10px;
+        }
+
+        .game-desc {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin-bottom: 12px;
+        }
+
+        .game-meta {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .play-btn {
+            margin-top: auto;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #020617;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .play-btn span {
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+            border-top: 1px solid #111827;
+            background: #020617;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGO -->
+    <div id="splash">
+        <div class="logo-wrapper">
+            <div class="logo-icon">
+                <div class="logo-controller"></div>
+                <div class="logo-zombie-hand"></div>
+                <div class="logo-crack"></div>
+            </div>
+            <div class="logo-text-main">Loas Maso</div>
+            <div class="logo-text-sub">Mando sujeto por una mano zombie partida · Juegos gratis</div>
+            <button class="enter-btn" id="enter-btn">Entrar a Loas Maso</button>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL -->
+    <header>
+        <h1>Loas Maso</h1>
+        <p>App de juegos gratis creada para Nicolas 🎮</p>
+    </header>
+
+    <main>
+        <section class="stats">
+            <div>
+                <div><strong>Personas que han entrado a Loas Maso:</strong> <span id="visitas">0</span></div>
+                <div><strong>Dinero generado (1€ por persona):</strong> <span id="dinero">0</span> €</div>
+            </div>
+            <small style="opacity:0.8;">
+                *Contador simulado en esta demo. Para ganar dinero real necesitas anuncios, afiliados o acuerdos.
+            </small>
+        </section>
+
+        <section>
+            <h2>Juegos disponibles</h2>
+            <p style="color:#9ca3af; font-size:0.9rem;">
+                Todos los juegos son gratis. Haz clic en "Jugar" para simular que entras al juego.
+            </p>
+
+            <div class="games-grid" id="games-container">
+                <!-- Las tarjetas de juegos se generan con JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 Nicolas — Loas Maso (demo)
+    </footer>
+
+    <script>
+        // Lista de juegos inventados
+        const games = [
+            {
+                title: "Galaxy Runner X",
+                tag: "Arcade espacial",
+                desc: "Esquiva asteroides, recoge energía y mejora tu nave en un endless runner galáctico.",
+                meta: "Dificultad: Media · Ideal para partidas rápidas"
+            },
+            {
+                title: "Pixel Ninja Arena",
+                tag: "Acción 2D",
+                desc: "Conviértete en un ninja pixelado, encadena combos y supera oleadas de enemigos.",
+                meta: "Modo solo · Controles sencillos"
+            },
+            {
+                title: "Tower of Elements",
+                tag: "Estrategia",
+                desc: "Defiende tu torre usando poderes de fuego, hielo y trueno contra hordas de criaturas.",
+                meta: "Estrategia · Niveles progresivos"
+            },
+            {
+                title: "RoboRacers Turbo",
+                tag: "Carreras",
+                desc: "Compite con coches robot en circuitos futuristas llenos de atajos y trampas.",
+                meta: "Multijugador local (simulado) · Alta velocidad"
+            },
+            {
+                title: "Mystic Forest Quest",
+                tag: "Aventura",
+                desc: "Explora un bosque encantado, resuelve puzles y descubre secretos antiguos.",
+                meta: "Historia corta · Exploración"
+            },
+            {
+                title: "Block Builder City",
+                tag: "Creativo",
+                desc: "Construye tu propia ciudad con bloques, carreteras y edificios locos.",
+                meta: "Sandbox · Sin límite de tiempo"
+            }
+        ];
+
+        const gamesContainer = document.getElementById("games-container");
+
+        // Pintar las tarjetas de juegos
+        games.forEach(game => {
+            const card = document.createElement("article");
+            card.className = "game-card";
+
+            card.innerHTML = `
+                <div>
+                    <div class="game-title">${game.title}</div>
+                    <div class="game-tag">${game.tag}</div>
+                    <div class="game-desc">${game.desc}</div>
+                    <div class="game-meta">${game.meta}</div>
+                </div>
+                <button class="play-btn">
+                    <span>▶</span> Jugar
+                </button>
+            `;
+
+            card.querySelector(".play-btn").addEventListener("click", () => {
+                alert("Esta es una demo. Aquí iría el juego: " + game.title);
+            });
+
+            gamesContainer.appendChild(card);
+        });
+
+        // Contador de visitas (simulado con localStorage)
+        const visitasSpan = document.getElementById("visitas");
+        const dineroSpan = document.getElementById("dinero");
+
+        function actualizarContador() {
+            let visitas = localStorage.getItem("visitas_loas_maso");
+            if (!visitas) {
+                visitas = 0;
+            }
+            visitas = parseInt(visitas, 10) + 1;
+            localStorage.setItem("visitas_loas_maso", visitas);
+
+            visitasSpan.textContent = visitas;
+            dineroSpan.textContent = visitas; // 1€ por persona
+        }
+
+        // Pantalla de logo
+        const splash = document.getElementById("splash");
+        const enterBtn = document.getElementById("enter-btn");
+
+        enterBtn.addEventListener("click", () => {
+            splash.style.opacity = "0";
+            splash.style.pointerEvents = "none";
+            setTimeout(() => {
+                splash.style.display = "none";
+            }, 300);
+            actualizarContador();
+        });
+    </script>
+</body>
+</html>
